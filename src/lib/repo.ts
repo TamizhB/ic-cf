@@ -79,14 +79,14 @@ async function hydrate(db: Db, rows: Row[]): Promise<Card[]> {
   if (rows.length === 0) return [];
   const ids = rows.map((r) => Number(r.id));
   const placeholders = ids.map(() => "?").join(",");
-  const typeRows = (await db
+  const typeRows = await db
     .prepare(
       `SELECT cft.card_id AS card_id, ft.* FROM card_function_types cft
        JOIN function_types ft ON ft.id = cft.function_type_id
        WHERE cft.card_id IN (${placeholders})`,
     )
     .all<Row>(...ids);
-  const tagRows = (await db
+  const tagRows = await db
     .prepare(
       `SELECT ct.card_id AS card_id, t.* FROM card_tags ct
        JOIN tags t ON t.id = ct.tag_id
@@ -498,7 +498,7 @@ function rowToPromotion(row: Row): Promotion {
 
 export async function listPromotions(): Promise<Promotion[]> {
   const db = await getDb();
-  const rows = (await db.prepare("SELECT * FROM promotions ORDER BY sort_order ASC, id ASC").all<Row>();
+  const rows = await db.prepare("SELECT * FROM promotions ORDER BY sort_order ASC, id ASC").all<Row>();
   return rows.map(rowToPromotion);
 }
 
@@ -663,7 +663,7 @@ export async function createEnquiry(input: {
 
 export async function listEnquiries(): Promise<Enquiry[]> {
   const db = await getDb();
-  const rows = (await db.prepare("SELECT * FROM enquiries ORDER BY datetime(created_at) DESC").all<Row>();
+  const rows = await db.prepare("SELECT * FROM enquiries ORDER BY datetime(created_at) DESC").all<Row>();
   return rows.map((row) => ({
     id: Number(row.id),
     name: String(row.name),
@@ -725,7 +725,7 @@ export async function listReviews(): Promise<Review[]> {
 
 export async function listAllReviews(): Promise<Review[]> {
   const db = await getDb();
-  const rows = (await db.prepare("SELECT * FROM reviews ORDER BY datetime(created_at) DESC").all<Row>();
+  const rows = await db.prepare("SELECT * FROM reviews ORDER BY datetime(created_at) DESC").all<Row>();
   return rows.map((row) => ({
     id: Number(row.id),
     name: String(row.name),
