@@ -24,7 +24,7 @@ export default function LoginForm() {
         setError(json.error || "Login failed");
         return;
       }
-      router.push("/admin");
+      router.push("/admin-ctr-ctr");
       router.refresh();
     } catch {
       setError("Network error. Please try again.");

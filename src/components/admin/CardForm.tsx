@@ -166,7 +166,7 @@ export default function CardForm({
       const json = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) throw new Error(json.error || "Could not save card");
 
-      router.push("/admin");
+      router.push("/admin-ctr-ctr");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Save failed");
@@ -423,7 +423,7 @@ export default function CardForm({
           <button type="submit" className="btn btn-primary flex-1" disabled={saving}>
             {saving ? "Saving…" : editing ? "Save changes" : "Create card"}
           </button>
-          <button type="button" className="btn btn-ghost" onClick={() => router.push("/admin")}>
+          <button type="button" className="btn btn-ghost" onClick={() => router.push("/admin-ctr-ctr")}>
             Cancel
           </button>
         </div>

@@ -8,7 +8,7 @@ export default async function AdminGuard({
 }: {
   children: ReactNode;
 }) {
-  if (!(await isAuthed())) redirect("/admin/login");
+  if (!(await isAuthed())) redirect("/admin-ctr-ctr/login");
   return (
     <div className="admin-shell">
       <AdminNav />

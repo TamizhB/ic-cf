@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminLoginPage() {
-  if (await isAuthed()) redirect("/admin");
+  if (await isAuthed()) redirect("/admin-ctr-ctr");
   const settings = await getSettings();
   return (
     <div className="flex min-h-screen items-center justify-center bg-ivory px-4">

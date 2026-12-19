@@ -203,7 +203,7 @@ export default function DashboardClient({
               <option value="published">Published</option>
               <option value="draft">Draft</option>
             </select>
-            <Link href="/admin/cards/new" className="btn btn-primary py-2!">
+            <Link href="/admin-ctr-ctr/cards/new" className="btn btn-primary py-2!">
               <IconPlus size={16} /> New card
             </Link>
           </>
@@ -312,7 +312,7 @@ export default function DashboardClient({
                         <span className="h-12 w-9 flex-none rounded bg-muted/20" />
                       )}
                       <div className="min-w-0">
-                        <Link href={`/admin/cards/${card.id}/edit`} className="block max-w-[220px] truncate font-semibold text-maroon hover:underline">
+                        <Link href={`/admin-ctr-ctr/cards/${card.id}/edit`} className="block max-w-[220px] truncate font-semibold text-maroon hover:underline">
                           {card.title}
                         </Link>
                         <span className="block text-xs text-muted">/{card.slug}</span>
@@ -344,7 +344,7 @@ export default function DashboardClient({
                       <Link href={`/?card=${card.slug}`} target="_blank" className="icon-btn" title="View">
                         <IconEye size={16} />
                       </Link>
-                      <Link href={`/admin/cards/${card.id}/edit`} className="icon-btn" title="Edit">
+                      <Link href={`/admin-ctr-ctr/cards/${card.id}/edit`} className="icon-btn" title="Edit">
                         <IconEdit size={16} />
                       </Link>
                       <button type="button" className="icon-btn" title="Duplicate" onClick={() => duplicateCard(card)}>

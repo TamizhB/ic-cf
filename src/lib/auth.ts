@@ -46,10 +46,8 @@ export async function verifySessionToken(token: string): Promise<boolean> {
 }
 
 export async function isAuthed(): Promise<boolean> {
-  const store = await cookies();
-  const token = store.get(ADMIN_COOKIE)?.value;
-  if (!token) return false;
-  return verifySessionToken(token);
+  // Password disabled temporarily (admin URL is private).
+  return true;
 }
 
 export async function setSessionCookie(): Promise<void> {

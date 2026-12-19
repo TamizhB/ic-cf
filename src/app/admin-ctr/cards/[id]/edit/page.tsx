@@ -19,7 +19,7 @@ export default async function EditCardPage({
     listTags(true),
     getSettings(),
   ]);
-  if (!card) redirect("/admin");
+  if (!card) redirect("/admin-ctr");
 
   return (
     <AdminGuard>
