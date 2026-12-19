@@ -137,8 +137,8 @@ CREATE INDEX IF NOT EXISTS idx_reviews_status ON reviews(status, sort_order, cre
 
 let schemaReady: Promise<void> | null = null;
 
-function getD1(): D1Database {
-  const { env } = getCloudflareContext();
+async function getD1(): Promise<D1Database> {
+  const { env } = await getCloudflareContext({ async: true });
   const db = (env as unknown as { DB?: D1Database }).DB;
   if (!db) throw new Error("D1 binding 'DB' is missing. Configure wrangler.jsonc d1_databases.");
   return db;
@@ -167,8 +167,14 @@ function wrapD1(d1: D1Database): Db {
       };
     },
     async exec(sql: string) {
-      // D1 exec supports multiple statements.
-      await d1.exec(sql);
+      // Run statements one by one for compatibility.
+      const statements = sql
+        .split(';')
+        .map((s) => s.trim())
+        .filter((s) => s.length > 0);
+      for (const stmt of statements) {
+        await d1.prepare(stmt).run();
+      }
     },
   };
 }
@@ -188,7 +194,7 @@ async function ensureSchema(db: Db) {
 }
 
 export async function getDb(): Promise<Db> {
-  const db = wrapD1(getD1());
+  const db = wrapD1(await getD1());
   await ensureSchema(db);
   return db;
 }

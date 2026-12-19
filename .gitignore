@@ -16,3 +16,7 @@ tsconfig.tsbuildinfo
 .turbo
 *.tmp
 _tmp_*
+
+.open-next/
+.wrangler/
+

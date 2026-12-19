@@ -3,6 +3,8 @@ import { DM_Sans, Playfair_Display } from "next/font/google";
 import { cookies } from "next/headers";
 import type { CSSProperties, ReactNode } from "react";
 import "./globals.css";
+
+export const dynamic = "force-dynamic";
 import { MARQUEE_SPEEDS, MODE_COOKIE, LITE_THEME } from "@/lib/constants";
 import { getLang } from "@/lib/lang";
 import { getSettings } from "@/lib/settings";
