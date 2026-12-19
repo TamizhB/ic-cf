@@ -16,7 +16,7 @@ export default function ReviewsAdminClient({ initial }: ReviewsAdminClientProps)
 
   const load = useCallback(async () => {
     const res = await fetch("/api/admin/reviews", { credentials: "include" });
-    const data = await res.json();
+    const data = await res.json() as any;
     if (res.ok) setReviews(data.reviews || []);
   }, []);
 

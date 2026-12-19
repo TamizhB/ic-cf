@@ -1,6 +1,6 @@
 ﻿import { getCloudflareContext } from "@opennextjs/cloudflare";
 
-type SqlValue = string | number | null | boolean;
+type SqlValue = string | number | null | boolean | Uint8Array | ArrayBuffer;
 
 export interface DbRunResult {
   changes: number;

@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
 export async function PUT(req: NextRequest) {
   const denied = await requireAdmin(req, "PUT");
   if (denied) return denied;
-  const body = await req.json().catch(() => ({}));
+  const body = await req.json().catch(() => ({})) as any;
   const id = Number(body.id);
   if (!Number.isFinite(id)) {
     return NextResponse.json({ error: "Invalid id" }, { status: 400 });

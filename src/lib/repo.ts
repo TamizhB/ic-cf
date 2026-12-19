@@ -1,4 +1,4 @@
-import type { DatabaseSync } from "node:sqlite";
+import type { Db } from "./db";
 import { getDb } from "./db";
 import { NEW_ARRIVAL_DAYS } from "./constants";
 import { deleteImageFiles } from "./images";
@@ -75,7 +75,7 @@ function rowToCard(row: Row, types: FunctionType[], tags: Tag[]): Card {
   };
 }
 
-async function hydrate(db: DatabaseSync, rows: Row[]): Promise<Card[]> {
+async function hydrate(db: Db, rows: Row[]): Promise<Card[]> {
   if (rows.length === 0) return [];
   const ids = rows.map((r) => Number(r.id));
   const placeholders = ids.map(() => "?").join(",");
@@ -148,7 +148,7 @@ export async function getCardById(id: number): Promise<Card | null> {
 }
 
 async function uniqueSlug(
-  db: DatabaseSync,
+  db: Db,
   base: string,
   excludeId?: number,
 ): Promise<string> {
@@ -169,7 +169,7 @@ async function uniqueSlug(
 }
 
 async function replaceJoins(
-  db: DatabaseSync,
+  db: Db,
   cardId: number,
   typeIds: number[],
   tagIds: number[],
@@ -180,7 +180,7 @@ async function replaceJoins(
     "INSERT OR IGNORE INTO card_function_types (card_id, function_type_id) VALUES (?, ?)",
   );
   for (const id of new Set(typeIds)) cft.run(cardId, Number(id));
-  const ct = db.prepare(
+  const ct = await db.prepare(
     "INSERT OR IGNORE INTO card_tags (card_id, tag_id) VALUES (?, ?)",
   );
   for (const id of new Set(tagIds)) ct.run(cardId, Number(id));
@@ -190,12 +190,11 @@ export async function createCard(payload: CardPayload): Promise<Card> {
   const db = await getDb();
   const now = new Date().toISOString();
   const slug = await uniqueSlug(db, slugify(payload.slug || payload.title));
-  const max = db.prepare("SELECT MAX(sort_order) AS m FROM cards").get() as { m: number | null };
+  const max = await db.prepare("SELECT MAX(sort_order) AS m FROM cards").get() as { m: number | null };
   const sortOrder = Number(max.m || 0) + 1;
   const images = payload.images.length ? payload.images : [];
   const cover = images[0]?.url || "";
-  const result = db
-    .prepare(
+  const result = await db.prepare(
       `INSERT INTO cards (slug, title, description, specs, images, cover_image,
         is_featured, status, sort_order, created_at, updated_at, deleted_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)`,
@@ -286,8 +285,7 @@ export async function hardDeleteCard(id: number): Promise<void> {
 export async function purgeDeletedCards(): Promise<number> {
   const db = await getDb();
   const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-  const result = db
-    .prepare("DELETE FROM cards WHERE deleted_at IS NOT NULL AND deleted_at < ?")
+  const result = await db.prepare("DELETE FROM cards WHERE deleted_at IS NOT NULL AND deleted_at < ?")
     .run(cutoff);
   return Number(result.changes);
 }
@@ -324,7 +322,7 @@ export async function bulkAction(
   for (const raw of ids) {
     const id = Number(raw);
     if (action === "publish") {
-      db.prepare("UPDATE cards SET status = 'published', updated_at = ? WHERE id = ?").run(now, id);
+      await db.prepare("UPDATE cards SET status = 'published', updated_at = ? WHERE id = ?").run(now, id);
     } else if (action === "unpublish") {
       await db.prepare("UPDATE cards SET status = 'draft', updated_at = ? WHERE id = ?").run(now, id);
     } else if (action === "delete") {
@@ -366,8 +364,7 @@ export async function createFunctionType(name: string): Promise<FunctionType> {
   const max = await db.prepare("SELECT MAX(sort_order) AS m FROM function_types").get() as {
     m: number | null;
   };
-  const result = db
-    .prepare(
+  const result = await db.prepare(
       "INSERT INTO function_types (name, slug, sort_order, is_visible) VALUES (?, ?, ?, 1)",
     )
     .run(name, await uniqueTypeSlug(db, name), Number(max.m || 0) + 1);
@@ -375,7 +372,7 @@ export async function createFunctionType(name: string): Promise<FunctionType> {
   return rowToType(row);
 }
 
-async function uniqueTypeSlug(db: DatabaseSync, name: string): Promise<string> {
+async function uniqueTypeSlug(db: Db, name: string): Promise<string> {
   const root = slugify(name) || "type";
   let slug = root;
   let i = 2;
@@ -386,7 +383,7 @@ async function uniqueTypeSlug(db: DatabaseSync, name: string): Promise<string> {
   }
 }
 
-async function uniqueTagSlug(db: DatabaseSync, name: string): Promise<string> {
+async function uniqueTagSlug(db: Db, name: string): Promise<string> {
   const root = slugify(name) || "tag";
   let slug = root;
   let i = 2;
@@ -435,8 +432,7 @@ export async function deleteFunctionType(id: number, force = false): Promise<{ o
 export async function createTag(name: string, isSystem = false): Promise<Tag> {
   const db = await getDb();
   const max = await db.prepare("SELECT MAX(sort_order) AS m FROM tags").get() as { m: number | null };
-  const result = db
-    .prepare(
+  const result = await db.prepare(
       "INSERT INTO tags (name, slug, sort_order, is_visible, is_system) VALUES (?, ?, ?, 1, ?)",
     )
     .run(name, await uniqueTagSlug(db, name), Number(max.m || 0) + 1, isSystem ? 1 : 0);
@@ -504,7 +500,7 @@ function rowToPromotion(row: Row): Promotion {
 
 export async function listPromotions(): Promise<Promotion[]> {
   const db = await getDb();
-  const rows = db.prepare("SELECT * FROM promotions ORDER BY sort_order ASC, id ASC").all() as Row[];
+  const rows = await db.prepare("SELECT * FROM promotions ORDER BY sort_order ASC, id ASC").all() as Row[];
   return rows.map(rowToPromotion);
 }
 
@@ -531,8 +527,7 @@ export interface PromotionInput {
 export async function createPromotion(input: PromotionInput): Promise<Promotion> {
   const db = await getDb();
   const max = await db.prepare("SELECT MAX(sort_order) AS m FROM promotions").get() as { m: number | null };
-  const result = db
-    .prepare(
+  const result = await db.prepare(
       "INSERT INTO promotions (text, link_type, link_target, starts_at, ends_at, sort_order, is_active) VALUES (?, ?, ?, ?, ?, ?, ?)",
     )
     .run(
@@ -592,7 +587,7 @@ function rowToOffer(row: Row): FeaturedOffer {
 
 export async function getOffer(): Promise<FeaturedOffer | null> {
   const db = await getDb();
-  const row = db.prepare("SELECT * FROM featured_offer ORDER BY id ASC LIMIT 1").get() as Row | undefined;
+  const row = await db.prepare("SELECT * FROM featured_offer ORDER BY id ASC LIMIT 1").get() as Row | undefined;
   return row ? rowToOffer(row) : null;
 }
 
@@ -654,8 +649,7 @@ export async function createEnquiry(input: {
 }): Promise<Enquiry> {
   const db = await getDb();
   const now = new Date().toISOString();
-  const result = db
-    .prepare(
+  const result = await db.prepare(
       "INSERT INTO enquiries (name, phone, function_type, message, honeypot, created_at) VALUES (?, ?, ?, ?, ?, ?)",
     )
     .run(input.name, input.phone, input.function_type, input.message, input.honeypot || "", now);
@@ -694,8 +688,7 @@ export interface ReviewInput {
 export async function createReview(input: ReviewInput): Promise<Review> {
   const db = await getDb();
   const now = new Date().toISOString();
-  const result = db
-    .prepare(
+  const result = await db.prepare(
       "INSERT INTO reviews (name, location, rating, text, status, is_featured, sort_order, created_at) VALUES (?, ?, ?, ?, 'pending', 0, 0, ?)",
     )
     .run(input.name, input.location, input.rating, input.text, now);

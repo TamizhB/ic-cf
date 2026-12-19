@@ -78,12 +78,11 @@ export async function getPublicFile(key: string): Promise<{ body: ArrayBuffer; c
   if (data instanceof ArrayBuffer) {
     body = data;
   } else if (ArrayBuffer.isView(data)) {
-    body = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
+    body = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer;
   } else if (Array.isArray(data)) {
-    body = new Uint8Array(data).buffer;
+    body = new Uint8Array(data).buffer as ArrayBuffer;
   } else {
-    // D1 may return object in some cases; try to handle
-    body = new Uint8Array(Object.values(data)).buffer;
+    body = new Uint8Array(Object.values(data)).buffer as ArrayBuffer;
   }
 
   return { body, contentType: row.content_type || "application/octet-stream", size: Number(row.size || 0) };
