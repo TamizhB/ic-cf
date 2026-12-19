@@ -38,7 +38,7 @@ function rowToType(row: Row): FunctionType {
     name: String(row.name),
     slug: String(row.slug),
     sort_order: Number(row.sort_order),
-    is_visible: bool(row.is_visible),
+    is_visible: bool(row.is_active),
   };
 }
 
@@ -343,7 +343,7 @@ export async function listFunctionTypes(includeHidden = true): Promise<FunctionT
   const db = await getDb();
   const rows = await db
     .prepare(
-      `SELECT * FROM function_types ${includeHidden ? "" : "WHERE is_visible = 1"} ORDER BY sort_order ASC, name ASC`,
+      `SELECT * FROM function_types ${includeHidden ? "" : "WHERE is_active = 1"} ORDER BY sort_order ASC, name ASC`,
     )
     .all<Row>();
   return rows.map(rowToType);
@@ -353,7 +353,7 @@ export async function listTags(includeHidden = true): Promise<Tag[]> {
   const db = await getDb();
   const rows = await db
     .prepare(
-      `SELECT * FROM tags ${includeHidden ? "" : "WHERE is_visible = 1"} ORDER BY sort_order ASC, name ASC`,
+      `SELECT * FROM tags ${includeHidden ? "" : "WHERE is_active = 1"} ORDER BY sort_order ASC, name ASC`,
     )
     .all<Row>();
   return rows.map(rowToTag);
@@ -363,7 +363,7 @@ export async function createFunctionType(name: string): Promise<FunctionType> {
   const db = await getDb();
   const max = await db.prepare("SELECT MAX(sort_order) AS m FROM function_types").get<{ m: number | null }>();
   const result = await db.prepare(
-      "INSERT INTO function_types (name, slug, sort_order, is_visible) VALUES (?, ?, ?, 1)",
+      "INSERT INTO function_types (name, slug, sort_order, is_active) VALUES (?, ?, ?, 1)",
     )
     .run(name, await uniqueTypeSlug(db, name), Number(max.m || 0) + 1);
   const row = await db.prepare("SELECT * FROM function_types WHERE id = ?").get<Row>(Number((result as any).lastInsertRowid));
@@ -401,7 +401,7 @@ export async function updateFunctionType(
   if (!existing) return;
   const name = patch.name ?? String(existing.name);
   const slug = patch.name ? await uniqueTypeSlug(db, name) : String(existing.slug);
-  await db.prepare("UPDATE function_types SET name = ?, slug = ?, is_visible = ?, sort_order = ? WHERE id = ?").run(
+  await db.prepare("UPDATE function_types SET name = ?, slug = ?, is_active = ?, sort_order = ? WHERE id = ?").run(
     name,
     slug,
     patch.is_visible === undefined ? existing.is_visible : patch.is_visible ? 1 : 0,
@@ -431,7 +431,7 @@ export async function createTag(name: string, isSystem = false): Promise<Tag> {
   const db = await getDb();
   const max = await db.prepare("SELECT MAX(sort_order) AS m FROM tags").get<{ m: number | null }>();
   const result = await db.prepare(
-      "INSERT INTO tags (name, slug, sort_order, is_visible, is_system) VALUES (?, ?, ?, 1, ?)",
+      "INSERT INTO tags (name, slug, sort_order, is_active, is_system) VALUES (?, ?, ?, 1, ?)",
     )
     .run(name, await uniqueTagSlug(db, name), Number(max.m || 0) + 1, isSystem ? 1 : 0);
   const row = await db.prepare("SELECT * FROM tags WHERE id = ?").get<Row>(Number((result as any).lastInsertRowid));
@@ -447,7 +447,7 @@ export async function updateTag(
   if (!existing) return;
   const name = patch.name ?? String(existing.name);
   const slug = patch.name ? await uniqueTagSlug(db, name) : String(existing.slug);
-  await db.prepare("UPDATE tags SET name = ?, slug = ?, is_visible = ?, sort_order = ? WHERE id = ?").run(
+  await db.prepare("UPDATE tags SET name = ?, slug = ?, is_active = ?, sort_order = ? WHERE id = ?").run(
     name,
     slug,
     patch.is_visible === undefined ? existing.is_visible : patch.is_visible ? 1 : 0,
