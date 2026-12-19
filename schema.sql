@@ -1,4 +1,4 @@
-﻿-- D1 schema for Yazhini Cards (run with: wrangler d1 execute yazhini-cards-db --file=./schema.sql)
+-- D1 schema for Yazhini Cards (run with: wrangler d1 execute yazhini-cards-db --file=./schema.sql)
 CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL

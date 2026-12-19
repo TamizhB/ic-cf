@@ -1,4 +1,4 @@
-﻿# Cloudflare deploy checklist (ic-cf, D1-only / no R2)
+# Cloudflare deploy checklist (ic-cf, D1-only / no R2)
 
 ## 1) Cloudflare dashboard
 - Create D1 database: `yazhini-cards-db`

@@ -1,4 +1,4 @@
-﻿# Yazhini Cards & Prints (Cloudflare D1-only version)
+# Yazhini Cards & Prints (Cloudflare D1-only version)
 
 Cloudflare refactor of the invitation card shop (Next.js).
 Uses **Cloudflare D1** for both database and uploaded images (stored as BLOBs) — **no R2, no local disk**.
