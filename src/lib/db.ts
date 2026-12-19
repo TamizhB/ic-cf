@@ -8,8 +8,8 @@ export interface DbRunResult {
 }
 
 interface DbStatement {
-  get<T = unknown>(...args: SqlValue[]): Promise<T | undefined>;
-  all<T = unknown>(...args: SqlValue[]): Promise<T[]>;
+  get<T = any>(...args: SqlValue[]): Promise<T>;
+  all<T = any>(...args: SqlValue[]): Promise<T[]>;
   run(...args: SqlValue[]): Promise<DbRunResult>;
 }
 
@@ -149,11 +149,11 @@ function wrapD1(d1: D1Database): Db {
     prepare(sql: string): DbStatement {
       const stmt = d1.prepare(sql);
       return {
-        async get<T = unknown>(...args: SqlValue[]) {
+        async get<T = any>(...args: SqlValue[]) {
           const r = await stmt.bind(...args).first<T>();
-          return (r ?? undefined) as T | undefined;
+          return (r ?? undefined) as T;
         },
-        async all<T = unknown>(...args: SqlValue[]) {
+        async all<T = any>(...args: SqlValue[]) {
           const r = await stmt.bind(...args).all<T>();
           return (r.results ?? []) as T[];
         },
