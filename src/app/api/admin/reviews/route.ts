@@ -34,7 +34,7 @@ export async function PUT(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
   const denied = await requireAdmin(req, "DELETE");
   if (denied) return denied;
-  const body = await req.json().catch(() => ({}));
+  const body = await req.json().catch(() => ({})) as any;
   const id = Number(body.id);
   if (!Number.isFinite(id)) {
     return NextResponse.json({ error: "Invalid id" }, { status: 400 });
@@ -46,7 +46,7 @@ export async function DELETE(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   const denied = await requireAdmin(req, "PATCH");
   if (denied) return denied;
-  const body = await req.json().catch(() => ({}));
+  const body = await req.json().catch(() => ({})) as any;
   const id = Number(body.id);
   if (!Number.isFinite(id)) {
     return NextResponse.json({ error: "Invalid id" }, { status: 400 });
