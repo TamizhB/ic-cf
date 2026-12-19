@@ -13,9 +13,11 @@ export async function GET(
   const obj = await getPublicFile(key);
   if (!obj) return new NextResponse("Not found", { status: 404 });
 
-  const headers = new Headers();
-  obj.writeHttpMetadata(headers);
-  headers.set("etag", obj.httpEtag);
-  if (!headers.get("Cache-Control")) headers.set("Cache-Control", "public, max-age=31536000, immutable");
-  return new NextResponse(obj.body, { headers });
+  return new NextResponse(obj.body, {
+    headers: {
+      "Content-Type": obj.contentType || "application/octet-stream",
+      "Cache-Control": "public, max-age=31536000, immutable",
+      "Content-Length": String(obj.size || obj.body.byteLength || 0),
+    },
+  });
 }

@@ -1,8 +1,6 @@
-﻿# Cloudflare deploy checklist (ic-cf)
+﻿# Cloudflare deploy checklist (ic-cf, D1-only / no R2)
 
 ## 1) Cloudflare dashboard
-- Activate R2 (R2 dashboard) if not already activated.
-- Create R2 bucket: `yazhini-cards-uploads`
 - Create D1 database: `yazhini-cards-db`
 - Copy the D1 `database_id`
 
@@ -38,9 +36,10 @@ npx wrangler secret put ADMIN_PASSPHRASE
 ## 6) Verify
 - `/` loads homepage
 - `/admin` login works
-- upload an image in admin, redeploy/check later: image still loads (from R2)
+- upload an image in admin, redeploy/check later: image still loads (stored in D1)
 - data persists (D1)
 
 ## Notes
-- This app uses D1+R2 (no local disk). No /data persistence needed.
-- If SSR pages return 1102 on Free plan, CPU limit may be the cause; Workers Paid may be needed.
+- This version uses **D1 only** (no R2, no local disk). Uploads are stored as blobs in D1.
+- Keep uploaded images small (D1 row/size limits apply).
+- If SSR pages return 1102 on Free plan, CPU limit may be the cause.

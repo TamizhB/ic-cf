@@ -1,21 +1,17 @@
-﻿# Yazhini Cards & Prints (Cloudflare version)
+﻿# Yazhini Cards & Prints (Cloudflare D1-only version)
 
-This is the **Cloudflare** refactor of the invitation card shop (Next.js).
-It uses **Cloudflare D1** (database) and **R2** (uploads) instead of local disk/SQLite.
+Cloudflare refactor of the invitation card shop (Next.js).
+Uses **Cloudflare D1** for both database and uploaded images (stored as BLOBs) — **no R2, no local disk**.
 
 Original Node/disk version: https://github.com/TamizhB/ic.git
 
 ## Stack
-
 - Next.js (App Router)
 - OpenNext for Cloudflare (`@opennextjs/cloudflare`)
-- Cloudflare D1 (SQLite-compatible DB)
-- Cloudflare R2 (image uploads)
-- No local disk storage required
+- Cloudflare D1 (DB + image blob storage)
 
 ## Setup
-
-1. Install dependencies
+1. Install
 ```bash
 npm install
 ```
@@ -26,37 +22,24 @@ npx wrangler d1 create yazhini-cards-db
 ```
 Copy the database id into `wrangler.jsonc` (`d1_databases[0].database_id`).
 
-3. Apply schema (optional; app also auto-creates tables on first request)
+3. Apply schema
 ```bash
-npx wrangler d1 execute yazhini-cards-db --file=./schema.sql
+npx wrangler d1 execute yazhini-cards-db --remote --file=./schema.sql
 ```
 
-4. Create R2 bucket
-```bash
-npx wrangler r2 bucket create yazhini-cards-uploads
-```
-
-5. Set secrets
+4. Set secrets
 ```bash
 npx wrangler secret put AUTH_SECRET
 npx wrangler secret put ADMIN_PASSPHRASE
 ```
 
-## Local preview (Cloudflare)
-
-```bash
-npm run preview
-```
-
 ## Deploy
-
 ```bash
 npm run deploy
 ```
 
 ## Notes
-
-- Uploads are stored in R2 (no persistent server disk needed).
-- DB is D1 (managed SQLite).
-- Image resizing/watermarking via `sharp` was removed for Workers compatibility; uploaded images are stored as-is.
-- Admin: `/admin` (default passphrase `admin123` unless `ADMIN_PASSPHRASE` is set).
+- No R2 required. Uploads are stored in D1 (`uploads` table) as blobs.
+- D1 has size limits; keep uploaded images reasonably small.
+- Image resizing/watermarking (`sharp`) removed for Workers compatibility.
+- Admin: `/admin` (default `admin123` unless `ADMIN_PASSPHRASE` is set).

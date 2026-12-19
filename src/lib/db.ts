@@ -122,6 +122,14 @@ CREATE TABLE IF NOT EXISTS reviews (
   created_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS uploads (
+  key TEXT PRIMARY KEY,
+  content_type TEXT NOT NULL DEFAULT 'application/octet-stream',
+  data BLOB NOT NULL,
+  size INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_cards_status ON cards(status, deleted_at);
 CREATE INDEX IF NOT EXISTS idx_cards_featured ON cards(is_featured);
 CREATE INDEX IF NOT EXISTS idx_cards_sort ON cards(sort_order DESC, created_at DESC);
