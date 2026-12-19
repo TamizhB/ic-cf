@@ -43,3 +43,5 @@ npm run deploy
 - D1 has size limits; keep uploaded images reasonably small.
 - Image resizing/watermarking (`sharp`) removed for Workers compatibility.
 - Admin: `/admin` (default `admin123` unless `ADMIN_PASSPHRASE` is set).
+Deployed via Cloudflare Workers Builds.
+
