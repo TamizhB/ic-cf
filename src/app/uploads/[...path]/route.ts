@@ -1,4 +1,6 @@
 ﻿import { NextResponse } from "next/server";
+
+export const dynamic = "force-dynamic";
 import { getPublicFile } from "@/lib/images";
 
 export async function GET(
