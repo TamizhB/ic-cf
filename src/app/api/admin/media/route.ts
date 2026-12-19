@@ -23,6 +23,7 @@ export async function POST(req: NextRequest) {
     });
   } catch (error) {
     const message = error instanceof ImageError ? error.message : "Upload failed";
-    return NextResponse.json({ error: message }, { status: 400 });
+    const status = /smaller|too large|2 MB/i.test(message) ? 413 : 400;
+    return NextResponse.json({ error: message }, { status });
   }
 }

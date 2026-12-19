@@ -6,7 +6,7 @@ export const MAX_LOGIN_FAILS = 5;
 export const LOCKOUT_MINUTES = 15;
 export const SESSION_HOURS = 12;
 export const CARDS_PER_PAGE = 24;
-export const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB
+export const MAX_IMAGE_BYTES = 1_800_000; // ~1.8 MB (D1 row/BLOB limit is 2 MB)
 export const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 export const NEW_ARRIVAL_DAYS = 14;
 

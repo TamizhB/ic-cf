@@ -1,4 +1,4 @@
-﻿{
+{
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "yazhini-cards",
   "main": ".open-next/worker.js",
@@ -12,7 +12,7 @@
     {
       "binding": "DB",
       "database_name": "yazhini-cards-db",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+      "database_id": "dac930cf-4021-4bab-9f08-e08a9b031a0d"
     }
   ],
   "observability": {

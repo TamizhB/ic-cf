@@ -1,4 +1,4 @@
-﻿import { getDb } from "./db";
+import { getDb } from "./db";
 import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES } from "./constants";
 import type { CardImage } from "./types";
 
@@ -20,7 +20,7 @@ export function assertUploadAllowed(mime: string, size: number) {
     throw new ImageError("Only JPG, PNG or WebP images are allowed.");
   }
   if (size > MAX_IMAGE_BYTES) {
-    throw new ImageError("Each image must be 10 MB or smaller.");
+    throw new ImageError("Each image must be 1.8 MB or smaller (Cloudflare D1 storage limit).");
   }
 }
 
